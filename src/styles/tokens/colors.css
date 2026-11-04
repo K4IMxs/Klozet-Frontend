@@ -1,0 +1,51 @@
+:root {
+    /* Tons de Fundo e Superfície (Cremes e Terrosos Suaves) */
+    --background: #EFE5D8;
+    --surface: #DFD2C3;
+    --surface-raised: #C8B098;
+    --on-surface: #6D533E;
+    --on-surface-dark: #4A3525;
+    --on-surface-muted: #2C2016;
+    --text-secondary: #6D533E;
+    --outline: #C8B098;
+
+    /* Tons Primários (Caramelo / Marrom dos Botões e Cards) */
+    --primary: #A26C3B;
+    --primary-pressed: #8F5D32;
+    --primary-dark: #4A3525;
+    
+    /* Tons Secundários e Doutros Elementos de Apoio adaptados ao tom terroso */
+    --secondary: #B5824C;
+    --secondary-pressed: #9A6D3C;
+    --secondary-muted: #835B31;
+    --secondary-dark: #4A3525;
+    --on-secondary: var(--secondary);
+    
+    /* Destaques (Accent / Alertas) */
+    --accent: #D1B89C;
+    --on-accent: var(--accent);
+    --success: #6B8E55;
+    --warning: #D4A373;
+    --on-warning: var(--warning);
+    --on-success: var(--success);
+    --on-danger: var(--on-surface-dark);
+
+    /* Tipografia e Estados Globais */
+    --text-heading: var(--on-surface-dark);
+    --text-body: var(--on-surface-dark);
+    --text-muted: var(--text-secondary);
+    --text-inverse: var(--background);
+    --text-link: var(--primary-pressed);
+    --text-link-hover: var(--primary);
+    
+    /* Mapeamento de Superfícies e Bordas */
+    --surface-page: var(--background);
+    --surface-card: var(--surface);
+    --surface-sunken: var(--background);
+    --border-subtle: var(--outline);
+    --border-default: var(--outline);
+    --accent-primary: var(--primary);
+    --accent-primary-hover: var(--primary-pressed);
+    --accent-secondary: var(--secondary);
+    --focus-ring: var(--primary);
+}

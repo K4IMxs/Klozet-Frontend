@@ -1,0 +1,65 @@
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 40px;
+  box-sizing: border-box;
+  z-index: 10;
+  background-color: transparent;
+}
+
+/* Logomarca / Nome Klozet */
+.marca {
+  font-family: 'Georgia', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #4a2b13;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+}
+
+/* Área de navegação */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Links de navegação (Início e Sobre) */
+.link {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #72563f;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: #4a2b13;
+}
+
+/* Botão de Login */
+.entrar {
+  background-color: #fdfbf7;
+  color: #4a2b13;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 10px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(168, 118, 66, 0.2);
+  text-decoration: none;
+  box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease-in-out;
+}
+
+.entrar:hover {
+  background-color: #f7f2ea;
+  transform: translateY(-2px);
+  box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.08);
+}
