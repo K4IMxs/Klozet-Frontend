@@ -1,0 +1,104 @@
+.profile-layout { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.back-link { display: inline-flex; margin-bottom: 1rem; color: var(--muted); font-weight: 650; text-decoration: none; }
+.back-link:hover { color: var(--ink); }
+.public-shop-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem;
+  margin-bottom: 2rem;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--yellow);
+  border-radius: var(--radius-large);
+  background: linear-gradient(120deg, #fffdf5, #fff8df);
+  box-shadow: var(--shadow);
+}
+.public-shop-avatar {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: #332b00;
+  font-size: 1.6rem;
+  font-weight: 850;
+  box-shadow: 0 0 0 1px rgba(114, 91, 0, 0.12);
+}
+.shop-eyebrow { color: #806600; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.public-shop-info h1 { margin-top: 0.2rem; font-size: clamp(1.8rem, 3.5vw, 2.5rem); }
+.shop-meta { margin: 0.35rem 0 0; color: var(--muted); font-weight: 650; }
+.shop-about { max-width: 62ch; margin: 0.65rem 0 0; color: #555; }
+.shop-product-count { display: grid; justify-items: center; padding: 0.8rem 1rem; border-left: 1px solid var(--line); text-align: center; }
+.shop-product-count strong { font-size: 1.65rem; line-height: 1.2; }
+.shop-product-count span { color: var(--muted); font-size: 0.85rem; }
+.shop-products-heading { margin-bottom: 1rem; }
+.shop-products-heading h2 { font-size: 1.5rem; }
+.shop-products-heading .sub { margin: 0.3rem 0 0; }
+.product-shop-link { color: inherit; font-weight: 650; text-decoration: none; }
+.product-shop-link:hover { color: #705100; text-decoration: underline; }
+.profile-card { border-top: 4px solid var(--yellow); text-align: center; }
+.profile-card h2 { margin: 0.65rem 0 0.2rem; font-family: inherit; font-size: 1.35rem; font-weight: 750; }
+.profile-card .sub { margin: 0.15rem 0; }
+.avatar.big { width: 86px; height: 86px; border: 4px solid var(--yellow-pale); font-size: 1.8rem; }
+.avatar.avatar-img { display: inline-block; object-fit: cover; }
+.photo-actions { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0 0.2rem; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1.2rem 0 0; }
+.mini-stats dt { color: var(--muted); font-size: 0.83rem; }
+.mini-stats dd { margin: 0; color: var(--ink); font-size: 1.55rem; font-weight: 800; }
+.card-title { margin-top: 0.5rem; font-size: 1.1rem; }
+.stars { margin: 0.4rem 0; color: #956700; font-size: 1.25rem; letter-spacing: 0.1em; }
+
+.store-cover {
+  position: relative;
+  display: flex;
+  min-height: 190px;
+  align-items: flex-end;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  padding: clamp(1.3rem, 4vw, 2rem);
+  border: 1px solid #e7bd3d;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(255,255,255,.45), transparent 28%),
+    linear-gradient(120deg, #f8d65d, #f5c842 66%, #f0b52c);
+  color: #292719;
+}
+.store-cover::after {
+  position: absolute;
+  right: 7%;
+  bottom: -180px;
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(41, 39, 25, 0.15);
+  border-radius: 50%;
+  box-shadow: 0 0 0 26px rgba(41, 39, 25, 0.035), 0 0 0 54px rgba(41, 39, 25, 0.025);
+  content: "";
+}
+.store-cover > div { position: relative; z-index: 1; }
+.store-cover h2 { font-size: 1.9rem; }
+.store-cover p { margin: 0.25rem 0 0; color: #4d421f; }
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  cursor: pointer;
+}
+.switch-row strong { display: block; font-weight: 750; }
+.switch-row small { color: var(--muted); font-size: 0.9rem; }
+.switch-row input { flex: 0 0 24px; width: 24px; height: 24px; min-height: 24px; accent-color: #bd8a00; }
+
+@media (max-width: 860px) { .profile-layout { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .public-shop-hero { grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+  .public-shop-avatar { width: 68px; height: 68px; font-size: 1.3rem; }
+  .shop-product-count { grid-column: 1 / -1; justify-items: start; padding: 0.8rem 0 0; border-top: 1px solid var(--line); border-left: 0; text-align: left; }
+}
