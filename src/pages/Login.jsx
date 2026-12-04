@@ -17,6 +17,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // Quem já está logado não precisa ver o login
   if (isLogged) {
@@ -31,16 +32,21 @@ export default function Login() {
     return e;
   }
 
-  function handleSubmit(ev) {
+  async function handleSubmit(ev) {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
     setFormError("");
     if (Object.keys(e).length) return;
 
-    const result = login(email.trim(), password);
-    if (!result.ok) return setFormError(result.error);
-    navigate(from || (result.role === "seller" ? "/painel" : "/marketplace"), { replace: true });
+    setSubmitting(true);
+    try {
+      const result = await login(email.trim(), password);
+      if (!result.ok) return setFormError(result.error);
+      navigate(from || (result.role === "seller" ? "/painel" : "/marketplace"), { replace: true });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -64,7 +70,9 @@ export default function Login() {
             <Link to="/recuperar-senha">Esqueci minha senha</Link>
           </div>
 
-          <button type="submit" className="btn block" style={{ marginTop: "1rem" }}>Entrar</button>
+          <button type="submit" className="btn block" style={{ marginTop: "1rem" }} disabled={submitting}>
+            {submitting ? "Entrando..." : "Entrar"}
+          </button>
         </form>
 
         <p className="center">

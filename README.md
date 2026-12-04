@@ -16,6 +16,14 @@ npm run dev
 
 O Vite exibirá o endereço local no terminal.
 
+## Conexão com a API
+
+Cadastro, login, dados da conta e recuperação de senha usam a API em
+`http://localhost:8000` por padrão. Para outra URL, defina `VITE_API_URL` no
+ambiente do Vite. O backend precisa estar em execução; contas criadas antes da
+integração, apenas no armazenamento local do navegador, não existem no banco da API.
+Produtos, pedidos e campanhas ainda usam dados locais de demonstração.
+
 ## Validar e gerar build
 
 ```powershell

@@ -26,22 +26,28 @@ export default function BuyerProfile() {
   });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
   const fileRef = useRef(null); // aponta para o <input type="file"> escondido
   const [photoMsg, setPhotoMsg] = useState({ text: "", error: false });
 
   const set = (field) => (e) =>
     setForm({ ...form, [field]: field === "phone" ? maskPhone(e.target.value) : e.target.value });
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const err = {};
     if (form.name.trim().length < 2) err.name = "Digite um nome com pelo menos 2 letras.";
     if (form.phone && form.phone.replace(/\D/g, "").length < 10) err.phone = "Digite o telefone com DDD.";
     setErrors(err);
     setMessage("");
+    setSaveError("");
     if (Object.keys(err).length) return;
-    updateProfile({ ...form, name: form.name.trim() });
-    setMessage("Perfil salvo com sucesso!");
+    try {
+      await updateProfile({ ...form, name: form.name.trim() });
+      setMessage("Perfil salvo com sucesso!");
+    } catch (error) {
+      setSaveError(error.message || "Não foi possível salvar o perfil.");
+    }
   }
 
   // Escolheu uma foto: valida, reduz e salva no perfil na hora
@@ -55,16 +61,23 @@ export default function BuyerProfile() {
       return setPhotoMsg({ text: "A imagem é muito grande. Use uma de até 5 MB.", error: true });
     try {
       const photo = await resizeImageToSquare(file);
-      updateProfile({ photo });
+      await updateProfile({ photo });
       setPhotoMsg({ text: "Foto atualizada!", error: false });
-    } catch {
-      setPhotoMsg({ text: "Não foi possível ler essa imagem. Tente outra.", error: true });
+    } catch (error) {
+      setPhotoMsg({
+        text: error.message || "Não foi possível atualizar essa imagem. Tente outra.",
+        error: true,
+      });
     }
   }
 
-  function removePhoto() {
-    updateProfile({ photo: "" });
-    setPhotoMsg({ text: "Foto removida.", error: false });
+  async function removePhoto() {
+    try {
+      await updateProfile({ photo: "" });
+      setPhotoMsg({ text: "Foto removida.", error: false });
+    } catch (error) {
+      setPhotoMsg({ text: error.message || "Não foi possível remover a foto.", error: true });
+    }
   }
 
   return (
@@ -125,7 +138,9 @@ export default function BuyerProfile() {
             <SelectField id="tamanho" label="Tamanho preferido" value={form.size}
               onChange={set("size")} options={SIZES} />
 
-            <p role="status" className={message ? "form-ok" : "sr-only"} style={{ marginTop: "1rem" }}>{message}</p>
+            <p role={saveError ? "alert" : "status"}
+              className={saveError ? "form-alert" : message ? "form-ok" : "sr-only"}
+              style={{ marginTop: "1rem" }}>{saveError || message}</p>
             <button type="submit" className="btn" style={{ marginTop: "1rem" }}>Salvar perfil</button>
           </form>
         </section>

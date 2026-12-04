@@ -5,6 +5,7 @@ import Home from "../pages/Home";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import RecoverPassword from "../pages/RecoverPassword";
+import ResetPassword from "../pages/ResetPassword";
 import NotFound from "../pages/NotFound";
 import Marketplace from "../pages/Marketplace";
 import Saved from "../pages/Saved";
@@ -26,6 +27,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/cadastro" element={<Register />} />
       <Route path="/recuperar-senha" element={<RecoverPassword />} />
+      <Route path="/redefinir-senha" element={<ResetPassword />} />
       <Route path="/lojas/:sellerId" element={<PublicShopProfile />} />
 
       {/* Só comprador logado */}

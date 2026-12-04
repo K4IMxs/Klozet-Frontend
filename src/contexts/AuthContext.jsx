@@ -1,16 +1,7 @@
-// AuthContext (versão ampliada): quem está logado.
-// Novidade: as edições de perfil ficam guardadas por e-mail ("klozet_profiles")
-// e voltam quando a pessoa entra de novo. Antes, o nome editado se perdia.
-// ATENÇÃO: senha em texto puro é só para protótipo. Com backend, nunca no navegador.
-
 import { createContext, useContext, useState } from "react";
+import { atualizarPerfil, cadastrarUsuario, entrar } from "../services/usuarioService";
 
 const AuthContext = createContext(null);
-
-const DEMO_USERS = [
-  { name: "Ryan Oliveira", email: "comprador@klozet.com", password: "123456", role: "buyer" },
-  { name: "Aconchego Vintage", email: "brecho@klozet.com", password: "123456", role: "seller" },
-];
 
 function load(key, fallback) {
   try {
@@ -20,67 +11,95 @@ function load(key, fallback) {
     return fallback;
   }
 }
-function save(key, value) {
+
+function saveSession(session) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    if (session) localStorage.setItem("klozet_session", JSON.stringify(session));
+    else localStorage.removeItem("klozet_session");
   } catch {
-    /* sem armazenamento: o site segue funcionando */
+    throw new Error("Não foi possível salvar a sessão neste navegador.");
   }
 }
 
-// Junta o usuário com o que ele já editou no perfil (sem a senha)
-function buildSession(account) {
-  const { name, email, phone, role } = account;
-  const safe = { name, email, phone, role };
-  const extra = load("klozet_profiles", {})[account.email] || {};
-  return { ...safe, ...extra, email: account.email, role: account.role };
+function loadSession() {
+  const session = load("klozet_session", null);
+  if (!session?.accessToken || !session?.user) return null;
+  const expiration = Date.parse(session.expiraEm);
+  if (Number.isFinite(expiration) && expiration <= Date.now()) return null;
+  return session;
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => load("klozet_user", null));
+  const [session, setSession] = useState(loadSession);
+  const user = session?.user || null;
 
-  function start(account) {
-    const session = buildSession(account);
-    setUser(session);
-    save("klozet_user", session);
-  }
-
-  function register({ name, email, password, phone, role }) {
-    const users = [...DEMO_USERS, ...load("klozet_users", [])];
-    if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
-      return { ok: false, error: "Este e-mail já está cadastrado." };
+  function start(nextSession) {
+    if (!nextSession?.accessToken || !nextSession?.user) {
+      throw new Error("A API não retornou uma sessão válida.");
     }
-    const account = { name, email, password, phone, role };
-    save("klozet_users", [...load("klozet_users", []), account]);
-    start(account);
-    return { ok: true, role };
+    saveSession(nextSession);
+    setSession(nextSession);
   }
 
-  function login(email, password) {
-    const users = [...DEMO_USERS, ...load("klozet_users", [])];
-    const found = users.find(
-      (u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password
-    );
-    if (!found) return { ok: false, error: "E-mail ou senha incorretos." };
-    start(found);
-    return { ok: true, role: found.role };
+  async function register({ name, email, password, phone, role }) {
+    try {
+      await cadastrarUsuario({ name, email, password, phone, role });
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+
+    try {
+      const nextSession = await entrar(email, password);
+      start(nextSession);
+      return { ok: true, role: nextSession.user.role };
+    } catch (error) {
+      return {
+        ok: false,
+        error: `A conta foi criada, mas não foi possível iniciar a sessão: ${error.message} Faça login para continuar.`,
+      };
+    }
+  }
+
+  async function login(email, password) {
+    try {
+      const nextSession = await entrar(email, password);
+      start(nextSession);
+      return { ok: true, role: nextSession.user.role };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
   }
 
   function logout() {
-    setUser(null);
-    save("klozet_user", null);
+    saveSession(null);
+    setSession(null);
   }
 
-  // Chamado pelos perfis (comprador e loja). Nunca troca e-mail nem papel.
-  function updateProfile(changes) {
-    const updated = { ...user, ...changes, email: user.email, role: user.role };
-    setUser(updated);
-    save("klozet_user", updated);
-    const profiles = load("klozet_profiles", {});
-    save("klozet_profiles", { ...profiles, [user.email]: { ...(profiles[user.email] || {}), ...changes } });
+  async function updateProfile(changes) {
+    if (!session?.accessToken) {
+      throw new Error("Sua sessão expirou. Entre novamente para atualizar o perfil.");
+    }
+
+    try {
+      const updatedUser = await atualizarPerfil(session.accessToken, changes);
+      const updatedSession = { ...session, user: updatedUser };
+      saveSession(updatedSession);
+      setSession(updatedSession);
+      return updatedUser;
+    } catch (error) {
+      if (error.status === 401) logout();
+      throw error;
+    }
   }
 
-  const value = { user, isLogged: !!user, register, login, logout, updateProfile };
+  const value = {
+    user,
+    isLogged: Boolean(user && session?.accessToken),
+    register,
+    login,
+    logout,
+    updateProfile,
+  };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

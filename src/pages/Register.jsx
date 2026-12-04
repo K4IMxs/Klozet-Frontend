@@ -23,6 +23,7 @@ export default function Register() {
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const alertRef = useRef(null); // o aviso vermelho lá no topo do formulário
 
   // Quando aparece um aviso (ex.: "e-mail já cadastrado"), rola a tela até ele.
@@ -64,19 +65,24 @@ export default function Register() {
     }
   }
 
-  function handleSubmit(ev) {
+  async function handleSubmit(ev) {
     ev.preventDefault();
     const e = validate();
     setErrors(e);
     setFormError("");
     if (Object.keys(e).length) return focusFirstError(e);
 
-    const result = register({
-      name: form.name.trim(), email: form.email.trim(),
-      phone: form.phone, password: form.password, role: form.role,
-    });
-    if (!result.ok) return setFormError(result.error);
-    navigate(form.role === "seller" ? "/painel" : "/marketplace", { replace: true });
+    setSubmitting(true);
+    try {
+      const result = await register({
+        name: form.name.trim(), email: form.email.trim(),
+        phone: form.phone, password: form.password, role: form.role,
+      });
+      if (!result.ok) return setFormError(result.error);
+      navigate(form.role === "seller" ? "/painel" : "/marketplace", { replace: true });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const isSeller = form.role === "seller";
@@ -127,7 +133,9 @@ export default function Register() {
           </label>
           {errors.terms && <p className="field-error">{errors.terms}</p>}
 
-          <button type="submit" className="btn block" style={{ marginTop: "1rem" }}>Criar conta</button>
+          <button type="submit" className="btn block" style={{ marginTop: "1rem" }} disabled={submitting}>
+            {submitting ? "Criando conta..." : "Criar conta"}
+          </button>
         </form>
 
         <p className="center">

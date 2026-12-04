@@ -31,13 +31,15 @@ export default function SellerProfile() {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const set = (k) => (e) => {
     const v = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm({ ...form, [k]: k === "phone" ? maskPhone(v) : v });
   };
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const err = {};
     if (form.storeName.trim().length < 2) err.storeName = "Digite o nome da loja.";
@@ -45,12 +47,24 @@ export default function SellerProfile() {
     if (form.phone && form.phone.replace(/\D/g, "").length < 10) err.phone = "Digite o telefone com DDD.";
     setErrors(err);
     setMessage("");
+    setSaveError("");
     if (Object.keys(err).length) return;
 
-    const { storeName, ...rest } = form;
-    saveProfile(rest);
-    updateProfile({ name: storeName.trim() });
-    setMessage("Alterações salvas!");
+    const { storeName, email, ...rest } = form;
+    setSaving(true);
+    try {
+      await updateProfile({
+        name: storeName.trim(),
+        contactEmail: email,
+        ...rest,
+      });
+      saveProfile({ ...rest, email });
+      setMessage("Alterações salvas!");
+    } catch (error) {
+      setSaveError(error.message || "Não foi possível salvar as alterações.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleCancel() {
@@ -107,10 +121,14 @@ export default function SellerProfile() {
             checked={form.joinCampaigns} onChange={set("joinCampaigns")} />
         </section>
 
-        <p role="status" className={message ? "form-ok" : "sr-only"} style={{ marginTop: "1rem" }}>{message}</p>
+        <p role={saveError ? "alert" : "status"}
+          className={saveError ? "form-alert" : message ? "form-ok" : "sr-only"}
+          style={{ marginTop: "1rem" }}>{saveError || message}</p>
         <div className="row" style={{ marginTop: "1rem" }}>
-          <button type="submit" className="btn">Salvar alterações</button>
-          <button type="button" className="btn outline" onClick={handleCancel}>Cancelar</button>
+          <button type="submit" className="btn" disabled={saving}>
+            {saving ? "Salvando..." : "Salvar alterações"}
+          </button>
+          <button type="button" className="btn outline" onClick={handleCancel} disabled={saving}>Cancelar</button>
         </div>
       </form>
     </div>
